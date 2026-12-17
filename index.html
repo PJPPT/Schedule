@@ -12,6 +12,7 @@
       --muted: #65676b;
       --border: #e4e6eb;
       --accent: #2563eb;
+      --accent-soft: #eff6ff;
       --accent-hover: #1d4ed8;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
@@ -27,28 +28,23 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
-      padding: 2rem 1rem 4rem;
+      line-height: 1.45;
+      padding: 1.75rem 1rem 4rem;
     }
 
     .container {
-      max-width: 820px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
     header {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
     }
 
     header h1 {
       font-size: 1.5rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-    }
-
-    header p {
-      color: var(--muted);
-      font-size: 0.9rem;
     }
 
     .input-bar {
@@ -59,7 +55,7 @@
       border-radius: 12px;
       padding: 0.5rem;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.9rem;
     }
 
     .input-bar input {
@@ -77,7 +73,7 @@
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 0.5rem 1.1rem;
+      padding: 0.5rem 1.2rem;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
@@ -86,26 +82,12 @@
 
     .input-bar button:hover { background: var(--accent-hover); }
 
-    .examples {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 1rem;
-    }
-
-    .examples code {
-      background: #e9ecf1;
-      padding: 0.1rem 0.35rem;
-      border-radius: 4px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      color: #374151;
-    }
-
     #status {
       display: none;
-      padding: 0.7rem 1rem;
+      padding: 0.65rem 1rem;
       border-radius: 8px;
       font-size: 0.9rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1rem;
       border: 1px solid transparent;
     }
 
@@ -113,24 +95,161 @@
     #status.warn { display: block; background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
     #status.err { display: block; background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
 
-    .grid {
+    .layout {
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
+      grid-template-columns: 1fr 290px;
       gap: 1.25rem;
+      align-items: start;
     }
 
-    @media (max-width: 700px) {
-      .grid { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
     }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.1rem;
+      padding: 1rem;
     }
 
-    .panel h2 {
+    /* Calendar Header */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+    }
+
+    .cal-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .cal-nav {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .cal-nav button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-nav button:hover { background: #e9ecf1; }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .cal-cell {
+      background: var(--card);
+      min-height: 98px;
+      padding: 0.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .cal-cell.other-month {
+      background: #fafbfc;
+    }
+
+    .cal-cell.other-month .cal-date {
+      color: #b0b3b8;
+    }
+
+    .cal-date {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      margin-bottom: 0.1rem;
+    }
+
+    .cal-cell.today .cal-date {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .cal-event {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      padding: 0.2rem 0.35rem;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.2rem;
+    }
+
+    .cal-event.conflict {
+      background: var(--danger-bg);
+      border-left-color: var(--danger);
+    }
+
+    .cal-event-text {
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .cal-event-time {
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+    }
+
+    .cal-event.conflict .cal-event-time {
+      color: var(--danger);
+    }
+
+    .cal-event-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.7rem;
+      line-height: 1;
+      padding: 0 2px;
+      opacity: 0.65;
+    }
+
+    .cal-event-del:hover { opacity: 1; color: var(--danger); }
+
+    /* Tasks Panel */
+    .panel h2.tasks-heading {
       font-size: 1rem;
       font-weight: 700;
       margin-bottom: 0.75rem;
@@ -148,22 +267,7 @@
       border-radius: 999px;
     }
 
-    .day-group {
-      margin-bottom: 1rem;
-    }
-
-    .day-group:last-child { margin-bottom: 0; }
-
-    .day-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin-bottom: 0.4rem;
-    }
-
-    .item {
+    .task-item {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -175,32 +279,27 @@
       background: #fafbfc;
     }
 
-    .item.conflict {
-      border-color: #fca5a5;
-      background: var(--danger-bg);
-    }
-
-    .item-main { flex: 1; }
-
-    .item-title {
-      font-weight: 600;
-      font-size: 0.93rem;
-      word-break: break-word;
-    }
-
-    .item-meta {
-      font-size: 0.8rem;
+    .task-item.done .task-title {
+      text-decoration: line-through;
       color: var(--muted);
     }
 
-    .item.done .item-title {
-      text-decoration: line-through;
+    .task-main { flex: 1; }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .task-meta {
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
     .item-actions {
       display: flex;
-      gap: 0.25rem;
+      gap: 0.2rem;
     }
 
     .icon-btn {
@@ -217,17 +316,17 @@
     .icon-btn.del:hover { background: #fee2e2; color: var(--danger); }
 
     .empty {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: var(--muted);
       font-style: italic;
     }
 
     .clear-btn {
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 0.4rem 0.75rem;
+      padding: 0.38rem 0.75rem;
       border-radius: 6px;
       font-size: 0.8rem;
       cursor: pointer;
@@ -240,34 +339,45 @@
   <div class="container">
     <header>
       <h1>QuickPlan</h1>
-      <p>Type messy shorthand in any order — schedule events, track deadlines, or move things around.</p>
     </header>
 
     <form class="input-bar" id="commandForm">
       <input
         id="commandInput"
         type="text"
-        placeholder='e.g. "Monday 2 - 4 robotics" or "finish Shakespeare paper by Friday 11pm"'
+        placeholder="Add an event, deadline, move, or cancel..."
         autocomplete="off"
         autofocus
       />
       <button type="submit">Add</button>
     </form>
 
-    <div class="examples">
-      Try: <code>2 4 Monday robotics</code> · <code>3:25 to 5 robotics Monday</code> · <code>move Monday robotics to 4-6</code> · <code>cancel Monday robotics</code>
-    </div>
-
     <div id="status"></div>
 
-    <div class="grid">
+    <div class="layout">
       <section class="panel">
-        <h2>Upcoming Schedule <span class="badge" id="eventCount">0</span></h2>
-        <div id="scheduleList"></div>
+        <div class="cal-header">
+          <h2 id="calMonthTitle"></h2>
+          <div class="cal-nav">
+            <button type="button" id="prevMonthBtn">‹</button>
+            <button type="button" id="todayBtn">Today</button>
+            <button type="button" id="nextMonthBtn">›</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <div>Sun</div>
+          <div>Mon</div>
+          <div>Tue</div>
+          <div>Wed</div>
+          <div>Thu</div>
+          <div>Fri</div>
+          <div>Sat</div>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
       </section>
 
       <section class="panel">
-        <h2>Tasks & Deadlines <span class="badge" id="taskCount">0</span></h2>
+        <h2 class="tasks-heading">Tasks & Deadlines <span class="badge" id="taskCount">0</span></h2>
         <div id="taskList"></div>
       </section>
     </div>
@@ -278,7 +388,6 @@
   <script>
     // ---------- State & Persistence ----------
     const STORAGE_KEY = "quickplan_data_v1";
-    const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
     const DAY_ALIASES = {
       sun: 0, sunday: 0,
       mon: 1, monday: 1,
@@ -290,6 +399,9 @@
     };
 
     let state = loadState();
+    const nowInit = new Date();
+    let viewYear = nowInit.getFullYear();
+    let viewMonth = nowInit.getMonth();
 
     function loadState() {
       try {
@@ -328,7 +440,7 @@
     function formatDateLabel(dateKey) {
       const [y, m, d] = dateKey.split("-").map(Number);
       const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+      return dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
     }
 
     function isWeekday(dateKey) {
@@ -344,7 +456,6 @@
       } else if (meridiem === "pm") {
         if (h < 12) h += 12;
       } else {
-        // Smart default: on weekdays, hours 1-7 default to PM
         if (weekdayFlag && h >= 1 && h <= 7) h += 12;
       }
       return h * 60 + minute;
@@ -355,7 +466,7 @@
       const m = total % 60;
       const suffix = h24 >= 12 ? "PM" : "AM";
       const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-      return m === 0 ? `${h12} ${suffix}` : `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+      return m === 0 ? `${h12}${suffix.toLowerCase()}` : `${h12}:${String(m).padStart(2, "0")}${suffix.toLowerCase()}`;
     }
 
     function cleanTitle(str) {
@@ -372,26 +483,19 @@
       if (rel) {
         const dt = new Date();
         if (rel[1].toLowerCase() === "tomorrow") dt.setDate(dt.getDate() + 1);
-        return {
-          dateKey: toDateKey(dt),
-          matched: rel[0],
-        };
+        return { dateKey: toDateKey(dt), matched: rel[0] };
       }
 
       const dayPattern = /\b(sun|sunday|mon|monday|tue|tues|tuesday|wed|weds|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday)\b/i;
       const m = text.match(dayPattern);
       if (m) {
         const idx = DAY_ALIASES[m[1].toLowerCase()];
-        return {
-          dateKey: getNextDateForDay(idx),
-          matched: m[0],
-        };
+        return { dateKey: getNextDateForDay(idx), matched: m[0] };
       }
       return null;
     }
 
     function extractTimeRange(text, weekdayFlag) {
-      // Matches: "2 - 4", "3:25 to 5", "2 4", "2pm-4pm", "14:00 - 15:30"
       const rangeRegex = /\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|–|to|\s)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i;
       const m = text.match(rangeRegex);
       if (!m) return null;
@@ -404,11 +508,7 @@
       let startMin = toMinutes(h1, min1, mer1 || (mer2 && h1 <= 12 ? mer2 : null), weekdayFlag);
       let endMin = toMinutes(h2, min2, mer2, weekdayFlag);
 
-      // If someone wrote "11 - 1" without am/pm, push end into PM
-      if (endMin <= startMin && !mer2 && h2 <= 12) {
-        endMin += 12 * 60;
-      }
-
+      if (endMin <= startMin && !mer2 && h2 <= 12) endMin += 12 * 60;
       if (endMin <= startMin) return null;
 
       return { startMin, endMin, matched: m[0] };
@@ -420,17 +520,13 @@
       if (!m) return null;
       const h = Number(m[1]), min = m[2] ? Number(m[2]) : 0, mer = m[3].toLowerCase();
       if (h > 23 || min > 59) return null;
-      return {
-        minutes: toMinutes(h, min, mer, weekdayFlag),
-        matched: m[0],
-      };
+      return { minutes: toMinutes(h, min, mer, weekdayFlag), matched: m[0] };
     }
 
     function parseCommand(raw) {
       const input = raw.trim();
       if (!input) return { intent: "empty" };
 
-      // Check cancel / delete intent
       const cancelMatch = input.match(/^(cancel|delete|remove)\s+(.+)$/i);
       if (cancelMatch) {
         let rest = cancelMatch[2];
@@ -443,7 +539,6 @@
         };
       }
 
-      // Check move / shift / reschedule intent
       const moveMatch = input.match(/^(move|shift|reschedule)\s+(.+?)\s+(?:to|at)\s+(.+)$/i);
       if (moveMatch) {
         let targetPart = moveMatch[2];
@@ -465,7 +560,6 @@
         };
       }
 
-      // Default: add event or task
       let working = input;
       const dayInfo = extractDay(working);
       if (dayInfo) working = working.replace(dayInfo.matched, " ");
@@ -527,6 +621,12 @@
       el.className = type;
     }
 
+    function focusMonthOf(dateKey) {
+      const [y, m] = dateKey.split("-").map(Number);
+      viewYear = y;
+      viewMonth = m - 1;
+    }
+
     function handleCommand(text) {
       const parsed = parseCommand(text);
       if (parsed.intent === "empty") return;
@@ -542,6 +642,7 @@
         };
         state.events.push(ev);
         saveState();
+        focusMonthOf(ev.dateKey);
         render();
 
         if (conflicts.length > 0) {
@@ -611,6 +712,7 @@
           ev.endMin = parsed.newTimeRange.endMin;
         }
         saveState();
+        focusMonthOf(ev.dateKey);
         render();
 
         const conflicts = findConflicts(ev.dateKey, ev.startMin, ev.endMin, ev.id);
@@ -624,77 +726,94 @@
     }
 
     // ---------- Rendering ----------
-    function render() {
-      const scheduleEl = document.getElementById("scheduleList");
-      const taskEl = document.getElementById("taskList");
+    function renderCalendar() {
+      const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric",
+      });
+      document.getElementById("calMonthTitle").textContent = monthTitle;
+
+      const grid = document.getElementById("calendarGrid");
+      const todayKey = toDateKey(new Date());
       const conflictingIds = getConflictingIds();
 
-      // Sort & group events by date
-      const sortedEvents = [...state.events].sort(
-        (a, b) => a.dateKey.localeCompare(b.dateKey) || a.startMin - b.startMin
-      );
-      document.getElementById("eventCount").textContent = sortedEvents.length;
-
-      if (sortedEvents.length === 0) {
-        scheduleEl.innerHTML = `<p class="empty">No events scheduled yet.</p>`;
-      } else {
-        const groups = {};
-        for (const ev of sortedEvents) {
-          (groups[ev.dateKey] ||= []).push(ev);
-        }
-        scheduleEl.innerHTML = Object.entries(groups)
-          .map(
-            ([dateKey, items]) => `
-            <div class="day-group">
-              <div class="day-label">${formatDateLabel(dateKey)}</div>
-              ${items
-                .map(
-                  (ev) => `
-                  <div class="item ${conflictingIds.has(ev.id) ? "conflict" : ""}">
-                    <div class="item-main">
-                      <div class="item-title">${escapeHtml(ev.title)}</div>
-                      <div class="item-meta">
-                        ${formatMinutes(ev.startMin)} – ${formatMinutes(ev.endMin)}
-                        ${conflictingIds.has(ev.id) ? " · ⚠ Conflict" : ""}
-                      </div>
-                    </div>
-                    <div class="item-actions">
-                      <button class="icon-btn del" title="Delete" onclick="deleteEvent('${ev.id}')">✕</button>
-                    </div>
-                  </div>`
-                )
-                .join("")}
-            </div>`
-          )
-          .join("");
+      // Index events by dateKey
+      const eventsByDate = {};
+      for (const ev of state.events) {
+        (eventsByDate[ev.dateKey] ||= []).push(ev);
+      }
+      for (const key in eventsByDate) {
+        eventsByDate[key].sort((a, b) => a.startMin - b.startMin);
       }
 
-      // Render tasks
+      const firstOfMonth = new Date(viewYear, viewMonth, 1);
+      const startDow = firstOfMonth.getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+      const cells = [];
+      for (let i = 0; i < totalCells; i++) {
+        const cellDate = new Date(viewYear, viewMonth, 1 - startDow + i);
+        const key = toDateKey(cellDate);
+        const isOtherMonth = cellDate.getMonth() !== viewMonth;
+        const isToday = key === todayKey;
+        const dayEvents = eventsByDate[key] || [];
+
+        cells.push(`
+          <div class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "today" : ""}">
+            <div class="cal-date">${cellDate.getDate()}</div>
+            ${dayEvents
+              .map(
+                (ev) => `
+                <div class="cal-event ${conflictingIds.has(ev.id) ? "conflict" : ""}" title="${escapeHtml(ev.title)} (${formatMinutes(ev.startMin)}–${formatMinutes(ev.endMin)})">
+                  <div class="cal-event-text">
+                    <span class="cal-event-time">${formatMinutes(ev.startMin)}–${formatMinutes(ev.endMin)}</span>
+                    ${escapeHtml(ev.title)}
+                  </div>
+                  <button class="cal-event-del" title="Delete" onclick="deleteEvent('${ev.id}')">✕</button>
+                </div>`
+              )
+              .join("")}
+          </div>
+        `);
+      }
+
+      grid.innerHTML = cells.join("");
+    }
+
+    function renderTasks() {
+      const taskEl = document.getElementById("taskList");
       const sortedTasks = [...state.tasks].sort((a, b) => Number(a.done) - Number(b.done));
       document.getElementById("taskCount").textContent = sortedTasks.length;
 
       if (sortedTasks.length === 0) {
         taskEl.innerHTML = `<p class="empty">No tasks yet.</p>`;
-      } else {
-        taskEl.innerHTML = sortedTasks
-          .map((t) => {
-            const meta = t.dateKey
-              ? `Due ${formatDateLabel(t.dateKey)}${t.dueMin !== null ? " · " + formatMinutes(t.dueMin) : ""}`
-              : "No deadline";
-            return `
-              <div class="item ${t.done ? "done" : ""}">
-                <div class="item-main">
-                  <div class="item-title">${escapeHtml(t.title)}</div>
-                  <div class="item-meta">${meta}</div>
-                </div>
-                <div class="item-actions">
-                  <button class="icon-btn" title="Toggle done" onclick="toggleTask('${t.id}')">${t.done ? "↺" : "✓"}</button>
-                  <button class="icon-btn del" title="Delete" onclick="deleteTask('${t.id}')">✕</button>
-                </div>
-              </div>`;
-          })
-          .join("");
+        return;
       }
+
+      taskEl.innerHTML = sortedTasks
+        .map((t) => {
+          const meta = t.dateKey
+            ? `Due ${formatDateLabel(t.dateKey)}${t.dueMin !== null ? " · " + formatMinutes(t.dueMin) : ""}`
+            : "No deadline";
+          return `
+            <div class="task-item ${t.done ? "done" : ""}">
+              <div class="task-main">
+                <div class="task-title">${escapeHtml(t.title)}</div>
+                <div class="task-meta">${meta}</div>
+              </div>
+              <div class="item-actions">
+                <button class="icon-btn" title="Toggle done" onclick="toggleTask('${t.id}')">${t.done ? "↺" : "✓"}</button>
+                <button class="icon-btn del" title="Delete" onclick="deleteTask('${t.id}')">✕</button>
+              </div>
+            </div>`;
+        })
+        .join("");
+    }
+
+    function render() {
+      renderCalendar();
+      renderTasks();
     }
 
     function escapeHtml(str) {
@@ -723,6 +842,25 @@
         render();
       }
     };
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById("todayBtn").addEventListener("click", () => {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      renderCalendar();
+    });
 
     document.getElementById("commandForm").addEventListener("submit", (e) => {
       e.preventDefault();
