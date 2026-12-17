@@ -33,7 +33,7 @@
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
     }
 
@@ -102,7 +102,7 @@
       align-items: start;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .layout { grid-template-columns: 1fr; }
     }
 
@@ -113,17 +113,49 @@
       padding: 1rem;
     }
 
-    /* Calendar Header */
     .cal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
       margin-bottom: 0.85rem;
     }
 
     .cal-header h2 {
       font-size: 1.15rem;
       font-weight: 700;
+    }
+
+    .cal-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+    }
+
+    .view-toggle button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 0.22rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .view-toggle button.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
     .cal-nav {
@@ -136,7 +168,7 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 6px;
-      padding: 0.28rem 0.65rem;
+      padding: 0.26rem 0.6rem;
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
@@ -148,7 +180,7 @@
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -168,11 +200,15 @@
 
     .cal-cell {
       background: var(--card);
-      min-height: 98px;
-      padding: 0.35rem;
+      min-height: 92px;
+      padding: 0.3rem;
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.2rem;
+    }
+
+    .cal-grid.week-mode .cal-cell {
+      min-height: 220px;
     }
 
     .cal-cell.other-month {
@@ -184,16 +220,16 @@
     }
 
     .cal-date {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--muted);
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border-radius: 999px;
-      margin-bottom: 0.1rem;
+      margin-bottom: 0.05rem;
     }
 
     .cal-cell.today .cal-date {
@@ -201,18 +237,26 @@
       color: #fff;
     }
 
+    /* Compact single-line event chips */
     .cal-event {
       background: var(--accent-soft);
       border-left: 3px solid var(--accent);
       border-radius: 4px;
-      padding: 0.2rem 0.35rem;
-      font-size: 0.72rem;
+      padding: 0.14rem 0.3rem;
+      font-size: 0.71rem;
       line-height: 1.25;
       color: var(--text);
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: flex-start;
       gap: 0.2rem;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .cal-event:hover {
+      filter: brightness(0.97);
     }
 
     .cal-event.conflict {
@@ -220,15 +264,17 @@
       border-left-color: var(--danger);
     }
 
-    .cal-event-text {
+    .cal-event-label {
       overflow: hidden;
-      word-break: break-word;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
     }
 
     .cal-event-time {
       font-weight: 700;
       color: var(--accent);
-      display: block;
+      margin-right: 0.25rem;
     }
 
     .cal-event.conflict .cal-event-time {
@@ -240,10 +286,11 @@
       border: none;
       color: var(--muted);
       cursor: pointer;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       line-height: 1;
-      padding: 0 2px;
-      opacity: 0.65;
+      padding: 0 1px;
+      opacity: 0.6;
+      flex-shrink: 0;
     }
 
     .cal-event-del:hover { opacity: 1; color: var(--danger); }
@@ -277,7 +324,10 @@
       border-radius: 8px;
       margin-bottom: 0.45rem;
       background: #fafbfc;
+      cursor: pointer;
     }
+
+    .task-item:hover { background: #f3f4f6; }
 
     .task-item.done .task-title {
       text-decoration: line-through;
@@ -333,6 +383,110 @@
     }
 
     .clear-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* Edit Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 400px;
+      padding: 1.15rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.85rem;
+    }
+
+    .field {
+      margin-bottom: 0.7rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+    }
+
+    .modal-right {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 7px;
+      padding: 0.42rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      border-radius: 7px;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      border-radius: 7px;
+      padding: 0.42rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -345,7 +499,7 @@
       <input
         id="commandInput"
         type="text"
-        placeholder="Add an event, deadline, move, or cancel..."
+        placeholder="Add an event, recurring rule, deadline, move, or cancel..."
         autocomplete="off"
         autofocus
       />
@@ -357,11 +511,17 @@
     <div class="layout">
       <section class="panel">
         <div class="cal-header">
-          <h2 id="calMonthTitle"></h2>
-          <div class="cal-nav">
-            <button type="button" id="prevMonthBtn">‹</button>
-            <button type="button" id="todayBtn">Today</button>
-            <button type="button" id="nextMonthBtn">›</button>
+          <h2 id="calRangeTitle"></h2>
+          <div class="cal-controls">
+            <div class="view-toggle">
+              <button type="button" id="monthViewBtn" class="active">Month</button>
+              <button type="button" id="weekViewBtn">Week</button>
+            </div>
+            <div class="cal-nav">
+              <button type="button" id="prevBtn">‹</button>
+              <button type="button" id="todayBtn">Today</button>
+              <button type="button" id="nextBtn">›</button>
+            </div>
           </div>
         </div>
         <div class="cal-weekdays">
@@ -385,23 +545,75 @@
     <button class="clear-btn" id="clearAllBtn">Clear all saved data</button>
   </div>
 
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3 id="editModalTitle">Edit Item</h3>
+      <form id="editForm">
+        <div class="field">
+          <label for="editTitle">Title</label>
+          <input type="text" id="editTitle" required />
+        </div>
+        <div class="field" id="editDateField">
+          <label for="editDate">Date</label>
+          <input type="date" id="editDate" />
+        </div>
+        <div class="field-row" id="editTimeFields">
+          <div class="field">
+            <label for="editStart">Start (24h HH:MM)</label>
+            <input type="time" id="editStart" />
+          </div>
+          <div class="field">
+            <label for="editEnd">End (24h HH:MM)</label>
+            <input type="time" id="editEnd" />
+          </div>
+        </div>
+        <div class="field" id="editRepeatField">
+          <label for="editRepeat">Repeat</label>
+          <select id="editRepeat">
+            <option value="none">Does not repeat</option>
+            <option value="weekly">Every week (same day)</option>
+            <option value="weekdays">Every weekday (Mon–Fri)</option>
+            <option value="monthly_dom">Monthly on day of month</option>
+            <option value="monthly_nth">Monthly on nth weekday</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="modalDeleteBtn">Delete</button>
+          <div class="modal-right">
+            <button type="button" class="btn-secondary" id="modalCancelBtn">Cancel</button>
+            <button type="submit" class="btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
-    // ---------- State & Persistence ----------
-    const STORAGE_KEY = "quickplan_data_v1";
+    const STORAGE_KEY = "quickplan_data_v2";
     const DAY_ALIASES = {
-      sun: 0, sunday: 0,
-      mon: 1, monday: 1,
-      tue: 2, tues: 2, tuesday: 2,
-      wed: 3, weds: 3, wednesday: 3,
-      thu: 4, thur: 4, thurs: 4, thursday: 4,
-      fri: 5, friday: 5,
-      sat: 6, saturday: 6,
+      sun: 0, sunday: 0, sundays: 0,
+      mon: 1, monday: 1, mondays: 1,
+      tue: 2, tues: 2, tuesday: 2, tuesdays: 2,
+      wed: 3, weds: 3, wednesday: 3, wednesdays: 3,
+      thu: 4, thur: 4, thurs: 4, thursday: 4, thursdays: 4,
+      fri: 5, friday: 5, fridays: 5,
+      sat: 6, saturday: 6, saturdays: 6,
+    };
+    const ORDINALS = {
+      first: 1, "1st": 1,
+      second: 2, "2nd": 2,
+      third: 3, "3rd": 3,
+      fourth: 4, "4th": 4,
+      fifth: 5, "5th": 5,
+      last: -1,
     };
 
     let state = loadState();
     const nowInit = new Date();
-    let viewYear = nowInit.getFullYear();
-    let viewMonth = nowInit.getMonth();
+    let viewMode = "month"; // "month" | "week"
+    let anchorDate = new Date(nowInit.getFullYear(), nowInit.getMonth(), nowInit.getDate());
+    let editingTarget = null; // { type: "event" | "task", id: string }
 
     function loadState() {
       try {
@@ -422,6 +634,18 @@
     }
 
     // ---------- Date & Time Helpers ----------
+    function toDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateKey(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
     function getNextDateForDay(targetDayIndex) {
       const now = new Date();
       const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -430,22 +654,16 @@
       return toDateKey(date);
     }
 
-    function toDateKey(date) {
-      const y = date.getFullYear();
-      const m = String(date.getMonth() + 1).padStart(2, "0");
-      const d = String(date.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
     function formatDateLabel(dateKey) {
-      const [y, m, d] = dateKey.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      return dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      return parseDateKey(dateKey).toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
     }
 
     function isWeekday(dateKey) {
-      const [y, m, d] = dateKey.split("-").map(Number);
-      const dow = new Date(y, m - 1, d).getDay();
+      const dow = parseDateKey(dateKey).getDay();
       return dow >= 1 && dow <= 5;
     }
 
@@ -461,23 +679,179 @@
       return h * 60 + minute;
     }
 
-    function formatMinutes(total) {
+    function formatShortTime(total) {
+      const h24 = Math.floor(total / 60) % 24;
+      const m = total % 60;
+      const suffix = h24 >= 12 ? "p" : "a";
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      return m === 0 ? `${h12}${suffix}` : `${h12}:${String(m).padStart(2, "0")}${suffix}`;
+    }
+
+    function formatDisplayTime(total) {
       const h24 = Math.floor(total / 60) % 24;
       const m = total % 60;
       const suffix = h24 >= 12 ? "PM" : "AM";
       const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-      return m === 0 ? `${h12}${suffix.toLowerCase()}` : `${h12}:${String(m).padStart(2, "0")}${suffix.toLowerCase()}`;
+      return m === 0 ? `${h12} ${suffix}` : `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+    }
+
+    function minutesToInputTime(total) {
+      const h = String(Math.floor(total / 60) % 24).padStart(2, "0");
+      const m = String(total % 60).padStart(2, "0");
+      return `${h}:${m}`;
+    }
+
+    function inputTimeToMinutes(val) {
+      if (!val || !val.includes(":")) return null;
+      const [h, m] = val.split(":").map(Number);
+      return h * 60 + m;
     }
 
     function cleanTitle(str) {
       return str
-        .replace(/\b(by|on|at|from|to|due|the|for|in)\b/gi, " ")
+        .replace(/\b(every|each|the|of|on|at|by|due|from|to|for|in|finish|submit|complete|month|monthly|week|weekly|weekday|weekdays)\b/gi, " ")
+        .replace(/\b(first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\b/gi, " ")
+        .replace(/\b\d{1,2}(st|nd|rd|th)\b/gi, " ")
         .replace(/[-–—,:;]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     }
 
-    // ---------- Natural-Language Parser ----------
+    // ---------- Recurrence Parsing & Expansion ----------
+    // rule types:
+    // null | { type: "weekly", dow: 0..6 }
+    //      | { type: "weekdays" }
+    //      | { type: "monthly_dom", dom: 1..31 }
+    //      | { type: "monthly_nth", nth: 1..5|-1, dow: 0..6 }
+    function extractRecurrence(text) {
+      // 1. "third Thursday of every month" / "1st mon of month" / "last friday of the month"
+      const nthMatch = text.match(
+        /\b(first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\s+(sun|sunday|sundays|mon|monday|mondays|tue|tues|tuesday|tuesdays|wed|weds|wednesday|wednesdays|thu|thur|thurs|thursday|thursdays|fri|friday|fridays|sat|saturday|saturdays)(?:\s+of\s+(?:every\s+|each\s+|the\s+)?month)?/i
+      );
+      if (nthMatch) {
+        const nth = ORDINALS[nthMatch[1].toLowerCase()];
+        const dow = DAY_ALIASES[nthMatch[2].toLowerCase()];
+        return {
+          rule: { type: "monthly_nth", nth, dow },
+          matched: nthMatch[0],
+        };
+      }
+
+      // 2. "11th of month" / "11th of every month" / "every 11th" / "11th of the month"
+      const domMatch = text.match(
+        /\b(\d{1,2})(?:st|nd|rd|th)\s+(?:of\s+(?:every\s+|each\s+|the\s+)?month)|every\s+(\d{1,2})(?:st|nd|rd|th)\b/i
+      );
+      if (domMatch) {
+        const dom = Number(domMatch[1] || domMatch[2]);
+        if (dom >= 1 && dom <= 31) {
+          return {
+            rule: { type: "monthly_dom", dom },
+            matched: domMatch[0],
+          };
+        }
+      }
+
+      // 3. "every weekday" / "every weekdays"
+      const weekdayMatch = text.match(/\b(?:every|each)\s+weekdays?\b/i);
+      if (weekdayMatch) {
+        return {
+          rule: { type: "weekdays" },
+          matched: weekdayMatch[0],
+        };
+      }
+
+      // 4. "every Monday" / "every tues" / "every week"
+      const everyDayMatch = text.match(
+        /\b(?:every|each)\s+(sun|sunday|sundays|mon|monday|mondays|tue|tues|tuesday|tuesdays|wed|weds|wednesday|wednesdays|thu|thur|thurs|thursday|thursdays|fri|friday|fridays|sat|saturday|saturdays)\b/i
+      );
+      if (everyDayMatch) {
+        const dow = DAY_ALIASES[everyDayMatch[1].toLowerCase()];
+        return {
+          rule: { type: "weekly", dow },
+          matched: everyDayMatch[0],
+        };
+      }
+
+      const everyWeekMatch = text.match(/\b(?:every|each)\s+week\b/i);
+      if (everyWeekMatch) {
+        return {
+          rule: { type: "weekly", dow: null }, // resolved from start date
+          matched: everyWeekMatch[0],
+        };
+      }
+
+      return null;
+    }
+
+    function getNthWeekdayOfMonth(year, month, nth, dow) {
+      if (nth > 0) {
+        const firstDow = new Date(year, month, 1).getDay();
+        const day = 1 + ((dow - firstDow + 7) % 7) + (nth - 1) * 7;
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        return day <= lastDay ? day : null;
+      } else {
+        // nth === -1 (last)
+        const lastDate = new Date(year, month + 1, 0);
+        const lastDow = lastDate.getDay();
+        const day = lastDate.getDate() - ((lastDow - dow + 7) % 7);
+        return day >= 1 ? day : null;
+      }
+    }
+
+    function matchesRecurrenceOnDate(ev, dateObj) {
+      const key = toDateKey(dateObj);
+      if (ev.dateKey && key < ev.dateKey) return false;
+      const rule = ev.repeat;
+      if (!rule) return ev.dateKey === key;
+
+      if (rule.type === "weekly") {
+        const targetDow = rule.dow !== null && rule.dow !== undefined ? rule.dow : parseDateKey(ev.dateKey).getDay();
+        return dateObj.getDay() === targetDow;
+      }
+      if (rule.type === "weekdays") {
+        const d = dateObj.getDay();
+        return d >= 1 && d <= 5;
+      }
+      if (rule.type === "monthly_dom") {
+        const lastDay = new Date(dateObj.getFullYear(), dateObj.getMonth() + 1, 0).getDate();
+        const effectiveDom = Math.min(rule.dom, lastDay);
+        return dateObj.getDate() === effectiveDom;
+      }
+      if (rule.type === "monthly_nth") {
+        const targetDay = getNthWeekdayOfMonth(dateObj.getFullYear(), dateObj.getMonth(), rule.nth, rule.dow);
+        return targetDay !== null && dateObj.getDate() === targetDay;
+      }
+      return false;
+    }
+
+    function getFirstMatchingDateFromToday(rule) {
+      const start = new Date(nowInit.getFullYear(), nowInit.getMonth(), nowInit.getDate());
+      for (let i = 0; i < 65; i++) {
+        const cand = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+        if (matchesRecurrenceOnDate({ dateKey: toDateKey(cand), repeat: rule }, cand)) {
+          return toDateKey(cand);
+        }
+      }
+      return toDateKey(start);
+    }
+
+    function describeRepeat(rule, dateKey) {
+      if (!rule) return "";
+      const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      if (rule.type === "weekly") {
+        const d = rule.dow !== null && rule.dow !== undefined ? rule.dow : parseDateKey(dateKey).getDay();
+        return `Every ${dayNames[d]}`;
+      }
+      if (rule.type === "weekdays") return "Every weekday";
+      if (rule.type === "monthly_dom") return `Monthly on the ${rule.dom}`;
+      if (rule.type === "monthly_nth") {
+        const ordMap = { 1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th", "-1": "Last" };
+        return `${ordMap[String(rule.nth)]} ${dayNames[rule.dow]} of month`;
+      }
+      return "";
+    }
+
+    // ---------- Day & Time Extraction ----------
     function extractDay(text) {
       const rel = text.match(/\b(today|tomorrow)\b/i);
       if (rel) {
@@ -523,6 +897,7 @@
       return { minutes: toMinutes(h, min, mer, weekdayFlag), matched: m[0] };
     }
 
+    // ---------- Command Parser ----------
     function parseCommand(raw) {
       const input = raw.trim();
       if (!input) return { intent: "empty" };
@@ -530,6 +905,8 @@
       const cancelMatch = input.match(/^(cancel|delete|remove)\s+(.+)$/i);
       if (cancelMatch) {
         let rest = cancelMatch[2];
+        const rec = extractRecurrence(rest);
+        if (rec) rest = rest.replace(rec.matched, " ");
         const dayInfo = extractDay(rest);
         if (dayInfo) rest = rest.replace(dayInfo.matched, " ");
         return {
@@ -544,9 +921,12 @@
         let targetPart = moveMatch[2];
         let destPart = moveMatch[3];
 
+        const srcRec = extractRecurrence(targetPart);
+        if (srcRec) targetPart = targetPart.replace(srcRec.matched, " ");
         const srcDay = extractDay(targetPart);
         if (srcDay) targetPart = targetPart.replace(srcDay.matched, " ");
 
+        const dstRec = extractRecurrence(destPart);
         const dstDay = extractDay(destPart);
         const finalDate = dstDay ? dstDay.dateKey : (srcDay ? srcDay.dateKey : toDateKey(new Date()));
         const timeRange = extractTimeRange(destPart, isWeekday(finalDate));
@@ -557,16 +937,31 @@
           query: cleanTitle(targetPart),
           newDateKey: dstDay ? dstDay.dateKey : null,
           newTimeRange: timeRange,
+          newRepeat: dstRec ? dstRec.rule : undefined,
         };
       }
 
       let working = input;
+      const rec = extractRecurrence(working);
+      if (rec) working = working.replace(rec.matched, " ");
+
       const dayInfo = extractDay(working);
       if (dayInfo) working = working.replace(dayInfo.matched, " ");
 
-      const dateKey = dayInfo ? dayInfo.dateKey : toDateKey(new Date());
-      const weekdayFlag = isWeekday(dateKey);
+      let dateKey;
+      if (dayInfo) {
+        dateKey = dayInfo.dateKey;
+      } else if (rec) {
+        if (rec.rule.type === "weekly" && rec.rule.dow !== null) {
+          dateKey = getNextDateForDay(rec.rule.dow);
+        } else {
+          dateKey = getFirstMatchingDateFromToday(rec.rule);
+        }
+      } else {
+        dateKey = toDateKey(new Date());
+      }
 
+      const weekdayFlag = isWeekday(dateKey);
       const hasDeadlineHint = /\b(by|due|finish|submit|complete)\b/i.test(input);
       const timeRange = !hasDeadlineHint ? extractTimeRange(working, weekdayFlag) : null;
 
@@ -577,6 +972,7 @@
           dateKey,
           startMin: timeRange.startMin,
           endMin: timeRange.endMin,
+          repeat: rec ? rec.rule : null,
           title: cleanTitle(working) || "Untitled event",
         };
       }
@@ -593,21 +989,34 @@
     }
 
     // ---------- Conflict Detection ----------
-    function findConflicts(dateKey, startMin, endMin, ignoreId = null) {
-      return state.events.filter((ev) => {
-        if (ev.id === ignoreId || ev.dateKey !== dateKey) return false;
-        return startMin < ev.endMin && endMin > ev.startMin;
-      });
+    function overlapsOnDate(a, b, dateObj) {
+      if (!matchesRecurrenceOnDate(a, dateObj) || !matchesRecurrenceOnDate(b, dateObj)) return false;
+      return a.startMin < b.endMin && a.endMin > b.startMin;
     }
 
-    function getConflictingIds() {
+    function findConflictsForEvent(ev, ignoreId = null) {
+      const hits = [];
+      const base = parseDateKey(ev.dateKey);
+      for (let i = 0; i < 90; i++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+        if (!matchesRecurrenceOnDate(ev, d)) continue;
+        for (const other of state.events) {
+          if (other.id === ev.id || other.id === ignoreId) continue;
+          if (overlapsOnDate(ev, other, d) && !hits.some((h) => h.id === other.id)) {
+            hits.push(other);
+          }
+        }
+      }
+      return hits;
+    }
+
+    function getConflictingIdsForDate(dateObj, dayEvents) {
       const ids = new Set();
-      for (let i = 0; i < state.events.length; i++) {
-        for (let j = i + 1; j < state.events.length; j++) {
-          const a = state.events[i], b = state.events[j];
-          if (a.dateKey === b.dateKey && a.startMin < b.endMin && a.endMin > b.startMin) {
-            ids.add(a.id);
-            ids.add(b.id);
+      for (let i = 0; i < dayEvents.length; i++) {
+        for (let j = i + 1; j < dayEvents.length; j++) {
+          if (dayEvents[i].startMin < dayEvents[j].endMin && dayEvents[i].endMin > dayEvents[j].startMin) {
+            ids.add(dayEvents[i].id);
+            ids.add(dayEvents[j].id);
           }
         }
       }
@@ -621,10 +1030,8 @@
       el.className = type;
     }
 
-    function focusMonthOf(dateKey) {
-      const [y, m] = dateKey.split("-").map(Number);
-      viewYear = y;
-      viewMonth = m - 1;
+    function focusDate(dateKey) {
+      anchorDate = parseDateKey(dateKey);
     }
 
     function handleCommand(text) {
@@ -632,24 +1039,26 @@
       if (parsed.intent === "empty") return;
 
       if (parsed.intent === "add_event") {
-        const conflicts = findConflicts(parsed.dateKey, parsed.startMin, parsed.endMin);
         const ev = {
           id: crypto.randomUUID(),
           title: parsed.title,
           dateKey: parsed.dateKey,
           startMin: parsed.startMin,
           endMin: parsed.endMin,
+          repeat: parsed.repeat,
         };
+        const conflicts = findConflictsForEvent(ev);
         state.events.push(ev);
         saveState();
-        focusMonthOf(ev.dateKey);
+        focusDate(ev.dateKey);
         render();
 
+        const repText = ev.repeat ? ` (${describeRepeat(ev.repeat, ev.dateKey)})` : "";
         if (conflicts.length > 0) {
-          const names = conflicts.map((c) => `"${c.title}" (${formatMinutes(c.startMin)}–${formatMinutes(c.endMin)})`).join(", ");
-          showStatus(`Conflict! "${ev.title}" overlaps with ${names} on ${formatDateLabel(ev.dateKey)}.`, "warn");
+          const names = conflicts.map((c) => `"${c.title}"`).join(", ");
+          showStatus(`Conflict! "${ev.title}"${repText} overlaps with ${names}.`, "warn");
         } else {
-          showStatus(`Scheduled "${ev.title}" for ${formatDateLabel(ev.dateKey)}, ${formatMinutes(ev.startMin)}–${formatMinutes(ev.endMin)}.`, "ok");
+          showStatus(`Scheduled "${ev.title}"${repText} starting ${formatDateLabel(ev.dateKey)}, ${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}.`, "ok");
         }
         return;
       }
@@ -667,7 +1076,7 @@
         render();
 
         const dueStr = task.dateKey
-          ? ` (due ${formatDateLabel(task.dateKey)}${task.dueMin !== null ? " at " + formatMinutes(task.dueMin) : ""})`
+          ? ` (due ${formatDateLabel(task.dateKey)}${task.dueMin !== null ? " at " + formatDisplayTime(task.dueMin) : ""})`
           : "";
         showStatus(`Added task "${task.title}"${dueStr}.`, "ok");
         return;
@@ -682,7 +1091,7 @@
           const [removed] = state.events.splice(evIdx, 1);
           saveState();
           render();
-          showStatus(`Canceled "${removed.title}" on ${formatDateLabel(removed.dateKey)}.`, "ok");
+          showStatus(`Canceled "${removed.title}".`, "ok");
           return;
         }
         const tIdx = state.tasks.findIndex((t) => t.title.toLowerCase().includes(q));
@@ -711,74 +1120,206 @@
           ev.startMin = parsed.newTimeRange.startMin;
           ev.endMin = parsed.newTimeRange.endMin;
         }
+        if (parsed.newRepeat !== undefined) ev.repeat = parsed.newRepeat;
         saveState();
-        focusMonthOf(ev.dateKey);
+        focusDate(ev.dateKey);
         render();
 
-        const conflicts = findConflicts(ev.dateKey, ev.startMin, ev.endMin, ev.id);
+        const conflicts = findConflictsForEvent(ev, ev.id);
         if (conflicts.length > 0) {
           const names = conflicts.map((c) => `"${c.title}"`).join(", ");
-          showStatus(`Moved "${ev.title}", but it now overlaps with ${names}.`, "warn");
+          showStatus(`Updated "${ev.title}", overlapping with ${names}.`, "warn");
         } else {
-          showStatus(`Moved "${ev.title}" to ${formatDateLabel(ev.dateKey)}, ${formatMinutes(ev.startMin)}–${formatMinutes(ev.endMin)}.`, "ok");
+          showStatus(`Updated "${ev.title}" (${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}).`, "ok");
         }
       }
     }
 
-    // ---------- Rendering ----------
+    // ---------- Edit Modal ----------
+    function openEventModal(id) {
+      const ev = state.events.find((e) => e.id === id);
+      if (!ev) return;
+      editingTarget = { type: "event", id };
+
+      document.getElementById("editModalTitle").textContent = "Edit Event";
+      document.getElementById("editTitle").value = ev.title;
+      document.getElementById("editDateField").style.display = "block";
+      document.getElementById("editDate").value = ev.dateKey;
+      document.getElementById("editTimeFields").style.display = "grid";
+      document.getElementById("editStart").value = minutesToInputTime(ev.startMin);
+      document.getElementById("editEnd").value = minutesToInputTime(ev.endMin);
+      document.getElementById("editRepeatField").style.display = "block";
+      document.getElementById("editRepeat").value = ev.repeat ? ev.repeat.type : "none";
+
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function openTaskModal(id) {
+      const t = state.tasks.find((item) => item.id === id);
+      if (!t) return;
+      editingTarget = { type: "task", id };
+
+      document.getElementById("editModalTitle").textContent = "Edit Task";
+      document.getElementById("editTitle").value = t.title;
+      document.getElementById("editDateField").style.display = "block";
+      document.getElementById("editDate").value = t.dateKey || "";
+      document.getElementById("editTimeFields").style.display = "none";
+      document.getElementById("editRepeatField").style.display = "none";
+
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+      editingTarget = null;
+    }
+
+    document.getElementById("editForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!editingTarget) return;
+
+      const title = document.getElementById("editTitle").value.trim();
+      if (!title) return;
+
+      if (editingTarget.type === "event") {
+        const ev = state.events.find((item) => item.id === editingTarget.id);
+        if (!ev) return;
+        const dateVal = document.getElementById("editDate").value;
+        const startVal = inputTimeToMinutes(document.getElementById("editStart").value);
+        const endVal = inputTimeToMinutes(document.getElementById("editEnd").value);
+        const repVal = document.getElementById("editRepeat").value;
+
+        ev.title = title;
+        if (dateVal) ev.dateKey = dateVal;
+        if (startVal !== null) ev.startMin = startVal;
+        if (endVal !== null && endVal > ev.startMin) ev.endMin = endVal;
+
+        const dt = parseDateKey(ev.dateKey);
+        if (repVal === "none") ev.repeat = null;
+        else if (repVal === "weekly") ev.repeat = { type: "weekly", dow: dt.getDay() };
+        else if (repVal === "weekdays") ev.repeat = { type: "weekdays" };
+        else if (repVal === "monthly_dom") ev.repeat = { type: "monthly_dom", dom: dt.getDate() };
+        else if (repVal === "monthly_nth") {
+          const nth = Math.ceil(dt.getDate() / 7);
+          ev.repeat = { type: "monthly_nth", nth, dow: dt.getDay() };
+        }
+
+        saveState();
+        render();
+        showStatus(`Saved "${ev.title}".`, "ok");
+      } else {
+        const t = state.tasks.find((item) => item.id === editingTarget.id);
+        if (!t) return;
+        const dateVal = document.getElementById("editDate").value;
+        t.title = title;
+        t.dateKey = dateVal || null;
+        saveState();
+        render();
+        showStatus(`Saved task "${t.title}".`, "ok");
+      }
+
+      closeModal();
+    });
+
+    document.getElementById("modalCancelBtn").addEventListener("click", closeModal);
+    document.getElementById("editModal").addEventListener("click", (e) => {
+      if (e.target.id === "editModal") closeModal();
+    });
+
+    document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+      if (!editingTarget) return;
+      if (editingTarget.type === "event") {
+        state.events = state.events.filter((item) => item.id !== editingTarget.id);
+      } else {
+        state.tasks = state.tasks.filter((item) => item.id !== editingTarget.id);
+      }
+      saveState();
+      render();
+      closeModal();
+    });
+
+    // ---------- Calendar & Task Rendering ----------
     function renderCalendar() {
-      const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, {
-        month: "long",
-        year: "numeric",
-      });
-      document.getElementById("calMonthTitle").textContent = monthTitle;
-
       const grid = document.getElementById("calendarGrid");
+      const titleEl = document.getElementById("calRangeTitle");
       const todayKey = toDateKey(new Date());
-      const conflictingIds = getConflictingIds();
 
-      // Index events by dateKey
-      const eventsByDate = {};
-      for (const ev of state.events) {
-        (eventsByDate[ev.dateKey] ||= []).push(ev);
-      }
-      for (const key in eventsByDate) {
-        eventsByDate[key].sort((a, b) => a.startMin - b.startMin);
-      }
+      grid.classList.toggle("week-mode", viewMode === "week");
 
-      const firstOfMonth = new Date(viewYear, viewMonth, 1);
-      const startDow = firstOfMonth.getDay();
-      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+      let cellDates = [];
+      let currentMonth = anchorDate.getMonth();
 
-      const cells = [];
-      for (let i = 0; i < totalCells; i++) {
-        const cellDate = new Date(viewYear, viewMonth, 1 - startDow + i);
-        const key = toDateKey(cellDate);
-        const isOtherMonth = cellDate.getMonth() !== viewMonth;
-        const isToday = key === todayKey;
-        const dayEvents = eventsByDate[key] || [];
+      if (viewMode === "month") {
+        const y = anchorDate.getFullYear();
+        const m = anchorDate.getMonth();
+        titleEl.textContent = new Date(y, m, 1).toLocaleDateString(undefined, {
+          month: "long",
+          year: "numeric",
+        });
 
-        cells.push(`
-          <div class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "today" : ""}">
-            <div class="cal-date">${cellDate.getDate()}</div>
-            ${dayEvents
-              .map(
-                (ev) => `
-                <div class="cal-event ${conflictingIds.has(ev.id) ? "conflict" : ""}" title="${escapeHtml(ev.title)} (${formatMinutes(ev.startMin)}–${formatMinutes(ev.endMin)})">
-                  <div class="cal-event-text">
-                    <span class="cal-event-time">${formatMinutes(ev.startMin)}–${formatMinutes(ev.endMin)}</span>
-                    ${escapeHtml(ev.title)}
-                  </div>
-                  <button class="cal-event-del" title="Delete" onclick="deleteEvent('${ev.id}')">✕</button>
-                </div>`
-              )
-              .join("")}
-          </div>
-        `);
+        const firstOfMonth = new Date(y, m, 1);
+        const startDow = firstOfMonth.getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+        for (let i = 0; i < totalCells; i++) {
+          cellDates.push(new Date(y, m, 1 - startDow + i));
+        }
+      } else {
+        // Week view: Sunday through Saturday
+        const weekStart = new Date(
+          anchorDate.getFullYear(),
+          anchorDate.getMonth(),
+          anchorDate.getDate() - anchorDate.getDay()
+        );
+        const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+        titleEl.textContent = `${weekStart.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${weekEnd.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+
+        for (let i = 0; i < 7; i++) {
+          cellDates.push(new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i));
+        }
       }
 
-      grid.innerHTML = cells.join("");
+      grid.innerHTML = cellDates
+        .map((cellDate) => {
+          const key = toDateKey(cellDate);
+          const isOtherMonth = viewMode === "month" && cellDate.getMonth() !== currentMonth;
+          const isToday = key === todayKey;
+
+          const dayEvents = state.events
+            .filter((ev) => matchesRecurrenceOnDate(ev, cellDate))
+            .sort((a, b) => a.startMin - b.startMin);
+
+          const conflictIds = getConflictingIdsForDate(cellDate, dayEvents);
+
+          return `
+            <div class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "today" : ""}">
+              <div class="cal-date">${cellDate.getDate()}</div>
+              ${dayEvents
+                .map((ev) => {
+                  const shortRange = `${formatShortTime(ev.startMin)}–${formatShortTime(ev.endMin)}`;
+                  const repInfo = ev.repeat ? ` (${describeRepeat(ev.repeat, ev.dateKey)})` : "";
+                  const fullTip = `${ev.title} · ${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}${repInfo} (click to edit)`;
+                  return `
+                    <div
+                      class="cal-event ${conflictIds.has(ev.id) ? "conflict" : ""}"
+                      title="${escapeHtml(fullTip)}"
+                      onclick="openEventModal('${ev.id}')"
+                    >
+                      <span class="cal-event-label"><span class="cal-event-time">${shortRange}</span>${escapeHtml(ev.title)}</span>
+                      <button
+                        type="button"
+                        class="cal-event-del"
+                        title="Delete"
+                        onclick="event.stopPropagation(); deleteEvent('${ev.id}')"
+                      >✕</button>
+                    </div>`;
+                })
+                .join("")}
+            </div>
+          `;
+        })
+        .join("");
     }
 
     function renderTasks() {
@@ -794,17 +1335,17 @@
       taskEl.innerHTML = sortedTasks
         .map((t) => {
           const meta = t.dateKey
-            ? `Due ${formatDateLabel(t.dateKey)}${t.dueMin !== null ? " · " + formatMinutes(t.dueMin) : ""}`
+            ? `Due ${formatDateLabel(t.dateKey)}${t.dueMin !== null ? " · " + formatDisplayTime(t.dueMin) : ""}`
             : "No deadline";
           return `
-            <div class="task-item ${t.done ? "done" : ""}">
+            <div class="task-item ${t.done ? "done" : ""}" onclick="openTaskModal('${t.id}')" title="Click to edit">
               <div class="task-main">
                 <div class="task-title">${escapeHtml(t.title)}</div>
                 <div class="task-meta">${meta}</div>
               </div>
-              <div class="item-actions">
-                <button class="icon-btn" title="Toggle done" onclick="toggleTask('${t.id}')">${t.done ? "↺" : "✓"}</button>
-                <button class="icon-btn del" title="Delete" onclick="deleteTask('${t.id}')">✕</button>
+              <div class="item-actions" onclick="event.stopPropagation()">
+                <button type="button" class="icon-btn" title="Toggle done" onclick="toggleTask('${t.id}')">${t.done ? "↺" : "✓"}</button>
+                <button type="button" class="icon-btn del" title="Delete" onclick="deleteTask('${t.id}')">✕</button>
               </div>
             </div>`;
         })
@@ -843,22 +1384,34 @@
       }
     };
 
-    document.getElementById("prevMonthBtn").addEventListener("click", () => {
-      viewMonth--;
-      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    function stepPeriod(dir) {
+      if (viewMode === "month") {
+        anchorDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth() + dir, 1);
+      } else {
+        anchorDate = new Date(anchorDate.getFullYear(), anchorDate.getMonth(), anchorDate.getDate() + dir * 7);
+      }
       renderCalendar();
-    });
+    }
 
-    document.getElementById("nextMonthBtn").addEventListener("click", () => {
-      viewMonth++;
-      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-      renderCalendar();
-    });
-
+    document.getElementById("prevBtn").addEventListener("click", () => stepPeriod(-1));
+    document.getElementById("nextBtn").addEventListener("click", () => stepPeriod(1));
     document.getElementById("todayBtn").addEventListener("click", () => {
       const now = new Date();
-      viewYear = now.getFullYear();
-      viewMonth = now.getMonth();
+      anchorDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      renderCalendar();
+    });
+
+    document.getElementById("monthViewBtn").addEventListener("click", () => {
+      viewMode = "month";
+      document.getElementById("monthViewBtn").classList.add("active");
+      document.getElementById("weekViewBtn").classList.remove("active");
+      renderCalendar();
+    });
+
+    document.getElementById("weekViewBtn").addEventListener("click", () => {
+      viewMode = "week";
+      document.getElementById("weekViewBtn").classList.add("active");
+      document.getElementById("monthViewBtn").classList.remove("active");
       renderCalendar();
     });
 
