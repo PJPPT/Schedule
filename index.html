@@ -246,6 +246,11 @@
       display: flex;
       flex-direction: column;
       gap: 0.2rem;
+      cursor: pointer;
+    }
+
+    .cal-cell:hover {
+      background: #f8fafc;
     }
 
     .cal-grid.week-mode .cal-cell {
@@ -254,6 +259,10 @@
 
     .cal-cell.other-month {
       background: #fafbfc;
+    }
+
+    .cal-cell.other-month:hover {
+      background: #f1f5f9;
     }
 
     .cal-cell.other-month .cal-date {
@@ -304,7 +313,7 @@
       background: var(--ref-bg);
       border-left-color: var(--ref-border);
       color: #334155;
-      cursor: default;
+      cursor: pointer;
     }
 
     .cal-event:hover {
@@ -445,7 +454,7 @@
 
     .clear-btn:hover { border-color: var(--danger); color: var(--danger); }
 
-    /* Edit Modal */
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -464,7 +473,9 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
       padding: 1.15rem;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
     }
@@ -474,6 +485,26 @@
       font-weight: 700;
       margin-bottom: 0.85rem;
     }
+
+    .day-modal-item {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 0.6rem 0.7rem;
+      margin-bottom: 0.5rem;
+      background: #fafbfc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .day-modal-item.all-day { border-left-color: var(--allday-border); background: var(--allday-bg); }
+    .day-modal-item.reference { border-left-color: var(--ref-border); background: var(--ref-bg); }
+    .day-modal-item.conflict { border-left-color: var(--danger); background: var(--danger-bg); }
+
+    .day-modal-title { font-weight: 700; font-size: 0.92rem; }
+    .day-modal-meta { font-size: 0.78rem; color: var(--muted); }
 
     .field {
       margin-bottom: 0.7rem;
@@ -619,6 +650,20 @@
     <button class="clear-btn" id="clearAllBtn">Clear all saved data</button>
   </div>
 
+  <!-- Enlarged Day View Modal -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <h3 id="dayModalTitle">Day Details</h3>
+      <div id="dayModalList"></div>
+      <div class="modal-actions">
+        <span></span>
+        <div class="modal-right">
+          <button type="button" class="btn-secondary" id="dayModalCloseBtn">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Edit Modal -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal">
@@ -695,9 +740,7 @@
       last: -1,
     };
 
-    // Greenville County Schools (SC) 2026-27 dates, standard US holidays, and major Gujarat Hindu festivals
     const REFERENCE_EVENTS = [
-      // Greenville County Schools 2026-27 (key student calendar dates)
       { id: "ref-gcs-1", title: "GCS: First Day of School", dateKey: "2026-08-11", allDay: true, reference: true },
       { id: "ref-gcs-2", title: "GCS: No School (Teacher PD)", dateKey: "2026-10-16", allDay: true, reference: true },
       { id: "ref-gcs-3", title: "GCS: No School (Teacher PD)", dateKey: "2026-11-02", allDay: true, reference: true },
@@ -721,7 +764,6 @@
       { id: "ref-gcs-21", title: "GCS: Holiday / Makeup 3", dateKey: "2027-04-16", allDay: true, reference: true },
       { id: "ref-gcs-22", title: "GCS: Last Day / Half-Day", dateKey: "2027-05-27", allDay: true, reference: true },
 
-      // Standard US Holidays (2026-2027)
       { id: "ref-us-1", title: "Christmas Day", dateKey: "2026-12-25", allDay: true, reference: true },
       { id: "ref-us-2", title: "New Year's Day", dateKey: "2027-01-01", allDay: true, reference: true },
       { id: "ref-us-3", title: "MLK Jr. Day", dateKey: "2027-01-18", allDay: true, reference: true },
@@ -733,7 +775,6 @@
       { id: "ref-us-9", title: "Thanksgiving Day", dateKey: "2027-11-25", allDay: true, reference: true },
       { id: "ref-us-10", title: "Christmas Day", dateKey: "2027-12-25", allDay: true, reference: true },
 
-      // Major Gujarat Hindu Festivals (2026-2027)
       { id: "ref-gj-1", title: "Makar Sankranti / Uttarayan", dateKey: "2027-01-15", allDay: true, reference: true },
       { id: "ref-gj-2", title: "Vasant Panchami", dateKey: "2027-02-11", allDay: true, reference: true },
       { id: "ref-gj-3", title: "Maha Shivaratri", dateKey: "2027-03-06", allDay: true, reference: true },
@@ -779,7 +820,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // ---------- Date & Time Helpers ----------
     function toDateKey(date) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -800,7 +840,6 @@
       return toDateKey(date);
     }
 
-    // e.g. "25th" -> 25th of current month if >= today, else 25th of next month
     function resolveDayOfMonthDate(dayNum) {
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -886,7 +925,6 @@
         .trim();
     }
 
-    // ---------- Recurrence Parsing & Matching ----------
     function extractRecurrence(text) {
       const nthMatch = text.match(
         /\b(first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\s+(sun|sunday|sundays|mon|monday|mondays|tue|tues|tuesday|tuesdays|wed|weds|wednesday|wednesdays|thu|thur|thurs|thursday|thursdays|fri|friday|fridays|sat|saturday|saturdays)(?:\s+of\s+(?:every\s+|each\s+|the\s+)?month)?/i
@@ -995,7 +1033,6 @@
       return "";
     }
 
-    // ---------- Day, Ordinal Day-of-Month & Time Extraction ----------
     function extractDay(text) {
       const rel = text.match(/\b(today|tomorrow)\b/i);
       if (rel) {
@@ -1011,7 +1048,6 @@
         return { dateKey: getNextDateForDay(idx), matched: m[0], isDom: false };
       }
 
-      // Standalone ordinal day like "25th" or "11th" (when not followed by "of month")
       const domOnly = text.match(/\b(\d{1,2})(?:st|nd|rd|th)\b(?!\s+of\s+(?:every\s+|each\s+|the\s+)?month)/i);
       if (domOnly) {
         const dayNum = Number(domOnly[1]);
@@ -1055,7 +1091,6 @@
       return { minutes: toMinutes(h, min, mer, weekdayFlag), matched: m[0] };
     }
 
-    // ---------- Command Parser ----------
     function parseCommand(raw, forcedMode = "auto") {
       const input = raw.trim();
       if (!input) return { intent: "empty" };
@@ -1149,7 +1184,6 @@
         };
       }
 
-      // Whole-day event if forced to calendar mode, or if a date/DOM/recurrence was given without a deadline keyword
       if (forcedMode === "calendar" || explicitAllDay || dayInfo || rec) {
         return {
           intent: "add_event",
@@ -1173,7 +1207,6 @@
       };
     }
 
-    // ---------- Conflict Detection ----------
     function getActiveEvents() {
       return state.showReference ? [...state.events, ...REFERENCE_EVENTS] : [...state.events];
     }
@@ -1216,7 +1249,6 @@
       return ids;
     }
 
-    // ---------- Command Execution ----------
     function showStatus(msg, type = "ok") {
       const el = document.getElementById("status");
       el.textContent = msg;
@@ -1332,7 +1364,63 @@
       }
     }
 
-    // ---------- Edit Modal ----------
+    function openDayModal(dateKey) {
+      const dateObj = parseDateKey(dateKey);
+      const dayEvents = getActiveEvents()
+        .filter((ev) => matchesRecurrenceOnDate(ev, dateObj))
+        .sort((a, b) => Number(Boolean(b.allDay)) - Number(Boolean(a.allDay)) || (a.startMin || 0) - (b.startMin || 0));
+
+      const conflictIds = getConflictingIdsForDate(dayEvents);
+      document.getElementById("dayModalTitle").textContent = dateObj.toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      });
+
+      const listEl = document.getElementById("dayModalList");
+      if (dayEvents.length === 0) {
+        listEl.innerHTML = `<p class="empty">Nothing scheduled on this day.</p>`;
+      } else {
+        listEl.innerHTML = dayEvents
+          .map((ev) => {
+            const timeLabel = ev.allDay
+              ? "All day"
+              : `${formatDisplayTime(ev.startMin)} – ${formatDisplayTime(ev.endMin)}`;
+            const repLabel = ev.repeat ? ` · ${describeRepeat(ev.repeat, ev.dateKey)}` : "";
+            const warnLabel = conflictIds.has(ev.id) ? " · Conflict" : "";
+            const cls = [
+              "day-modal-item",
+              ev.allDay ? "all-day" : "",
+              ev.reference ? "reference" : "",
+              conflictIds.has(ev.id) ? "conflict" : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
+
+            const actionHtml = ev.reference
+              ? `<span class="day-modal-meta">Calendar</span>`
+              : `<button type="button" class="btn-secondary" onclick="closeDayModal(); openEventModal('${ev.id}')">Edit</button>`;
+
+            return `
+              <div class="${cls}">
+                <div>
+                  <div class="day-modal-title">${escapeHtml(ev.title)}</div>
+                  <div class="day-modal-meta">${timeLabel}${repLabel}${warnLabel}</div>
+                </div>
+                ${actionHtml}
+              </div>`;
+          })
+          .join("");
+      }
+
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function closeDayModal() {
+      document.getElementById("dayModal").classList.remove("open");
+    }
+
     function syncAllDayInputs() {
       const isAllDay = document.getElementById("editAllDay").checked;
       document.getElementById("editTimeFields").style.display = isAllDay ? "none" : "grid";
@@ -1378,6 +1466,11 @@
       document.getElementById("editModal").classList.remove("open");
       editingTarget = null;
     }
+
+    document.getElementById("dayModalCloseBtn").addEventListener("click", closeDayModal);
+    document.getElementById("dayModal").addEventListener("click", (e) => {
+      if (e.target.id === "dayModal") closeDayModal();
+    });
 
     document.getElementById("editAllDay").addEventListener("change", syncAllDayInputs);
 
@@ -1452,7 +1545,6 @@
       closeModal();
     });
 
-    // ---------- Rendering ----------
     function renderModeButton() {
       const btn = document.getElementById("modeToggleBtn");
       btn.textContent = MODE_LABELS[state.inputMode];
@@ -1519,7 +1611,7 @@
           const conflictIds = getConflictingIdsForDate(dayEvents);
 
           return `
-            <div class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "today" : ""}">
+            <div class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "today" : ""}" onclick="openDayModal('${key}')">
               <div class="cal-date">${cellDate.getDate()}</div>
               ${dayEvents
                 .map((ev) => {
@@ -1538,7 +1630,10 @@
                     .filter(Boolean)
                     .join(" ");
 
-                  const clickAttr = ev.reference ? "" : `onclick="openEventModal('${ev.id}')"`;
+                  const clickAttr = ev.reference
+                    ? `onclick="event.stopPropagation(); openDayModal('${key}')"`
+                    : `onclick="event.stopPropagation(); openEventModal('${ev.id}')"`;
+
                   const delBtn = ev.reference
                     ? ""
                     : `<button type="button" class="cal-event-del" title="Delete" onclick="event.stopPropagation(); deleteEvent('${ev.id}')">✕</button>`;
