@@ -14,6 +14,10 @@
       --accent: #2563eb;
       --accent-soft: #eff6ff;
       --accent-hover: #1d4ed8;
+      --ref-bg: #f1f5f9;
+      --ref-border: #64748b;
+      --allday-bg: #ecfdf5;
+      --allday-border: #059669;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --warn: #d97706;
@@ -56,19 +60,46 @@
       padding: 0.5rem;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
       margin-bottom: 0.9rem;
+      align-items: center;
+    }
+
+    .mode-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .mode-btn.mode-calendar {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: var(--accent);
+    }
+
+    .mode-btn.mode-task {
+      background: #fef3c7;
+      border-color: #fde68a;
+      color: #92400e;
     }
 
     .input-bar input {
       flex: 1;
+      min-width: 0;
       border: none;
       outline: none;
       font-size: 1rem;
-      padding: 0.5rem 0.75rem;
+      padding: 0.5rem 0.65rem;
       background: transparent;
       color: var(--text);
     }
 
-    .input-bar button {
+    .input-bar button[type="submit"] {
       background: var(--accent);
       color: #fff;
       border: none;
@@ -80,7 +111,7 @@
       transition: background 0.15s;
     }
 
-    .input-bar button:hover { background: var(--accent-hover); }
+    .input-bar button[type="submit"]:hover { background: var(--accent-hover); }
 
     #status {
       display: none;
@@ -129,8 +160,9 @@
 
     .cal-controls {
       display: flex;
-      gap: 0.5rem;
+      gap: 0.45rem;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .view-toggle {
@@ -163,59 +195,58 @@
       gap: 0.35rem;
     }
 
-    .cal-nav button {
+    .cal-nav button,
+    .toggle-ref-btn {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 6px;
       padding: 0.26rem 0.6rem;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .cal-nav button:hover { background: #e9ecf1; }
+    .cal-nav button:hover,
+    .toggle-ref-btn:hover { background: #e9ecf1; }
+
+    .toggle-ref-btn.off {
+      color: var(--muted);
+      opacity: 0.75;
+    }
 
     .cal-weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-  margin-bottom: 0.35rem;
-}
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
 
-.cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--border);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  overflow: hidden;
-}
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
 
-.cal-cell {
-  background: var(--card);
-  min-width: 0;
-  overflow: hidden;
-  min-height: 92px;
-  padding: 0.3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.cal-event-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  flex: 1;
-}
+    .cal-cell {
+      background: var(--card);
+      min-width: 0;
+      overflow: hidden;
+      min-height: 92px;
+      padding: 0.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
 
     .cal-grid.week-mode .cal-cell {
       min-height: 220px;
@@ -247,7 +278,6 @@
       color: #fff;
     }
 
-    /* Compact single-line event chips */
     .cal-event {
       background: var(--accent-soft);
       border-left: 3px solid var(--accent);
@@ -265,6 +295,18 @@
       overflow: hidden;
     }
 
+    .cal-event.all-day {
+      background: var(--allday-bg);
+      border-left-color: var(--allday-border);
+    }
+
+    .cal-event.reference {
+      background: var(--ref-bg);
+      border-left-color: var(--ref-border);
+      color: #334155;
+      cursor: default;
+    }
+
     .cal-event:hover {
       filter: brightness(0.97);
     }
@@ -275,6 +317,7 @@
     }
 
     .cal-event-label {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -285,6 +328,14 @@
       font-weight: 700;
       color: var(--accent);
       margin-right: 0.25rem;
+    }
+
+    .cal-event.all-day .cal-event-time {
+      color: var(--allday-border);
+    }
+
+    .cal-event.reference .cal-event-time {
+      color: var(--ref-border);
     }
 
     .cal-event.conflict .cal-event-time {
@@ -453,6 +504,17 @@
       gap: 0.6rem;
     }
 
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .checkbox-row input { width: auto; }
+
     .modal-actions {
       display: flex;
       justify-content: space-between;
@@ -506,10 +568,11 @@
     </header>
 
     <form class="input-bar" id="commandForm">
+      <button type="button" class="mode-btn" id="modeToggleBtn" title="Switch destination mode">Mode: Auto</button>
       <input
         id="commandInput"
         type="text"
-        placeholder="Add an event, recurring rule, deadline, move, or cancel..."
+        placeholder='e.g. "25th Christmas event" or "Monday 2 - 4 robotics"'
         autocomplete="off"
         autofocus
       />
@@ -523,6 +586,7 @@
         <div class="cal-header">
           <h2 id="calRangeTitle"></h2>
           <div class="cal-controls">
+            <button type="button" class="toggle-ref-btn" id="refToggleBtn">School & Holidays: On</button>
             <div class="view-toggle">
               <button type="button" id="monthViewBtn" class="active">Month</button>
               <button type="button" id="weekViewBtn">Week</button>
@@ -568,6 +632,10 @@
           <label for="editDate">Date</label>
           <input type="date" id="editDate" />
         </div>
+        <div class="checkbox-row" id="editAllDayRow">
+          <input type="checkbox" id="editAllDay" />
+          <label for="editAllDay">Whole-day event</label>
+        </div>
         <div class="field-row" id="editTimeFields">
           <div class="field">
             <label for="editStart">Start (24h HH:MM)</label>
@@ -600,7 +668,14 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "quickplan_data_v2";
+    const STORAGE_KEY = "quickplan_data_v3";
+    const MODES = ["auto", "calendar", "task"];
+    const MODE_LABELS = {
+      auto: "Mode: Auto",
+      calendar: "Mode: Calendar",
+      task: "Mode: Task",
+    };
+
     const DAY_ALIASES = {
       sun: 0, sunday: 0, sundays: 0,
       mon: 1, monday: 1, mondays: 1,
@@ -610,6 +685,7 @@
       fri: 5, friday: 5, fridays: 5,
       sat: 6, saturday: 6, saturdays: 6,
     };
+
     const ORDINALS = {
       first: 1, "1st": 1,
       second: 2, "2nd": 2,
@@ -619,23 +695,83 @@
       last: -1,
     };
 
+    // Greenville County Schools (SC) 2026-27 dates, standard US holidays, and major Gujarat Hindu festivals
+    const REFERENCE_EVENTS = [
+      // Greenville County Schools 2026-27 (key student calendar dates)
+      { id: "ref-gcs-1", title: "GCS: First Day of School", dateKey: "2026-08-11", allDay: true, reference: true },
+      { id: "ref-gcs-2", title: "GCS: No School (Teacher PD)", dateKey: "2026-10-16", allDay: true, reference: true },
+      { id: "ref-gcs-3", title: "GCS: No School (Teacher PD)", dateKey: "2026-11-02", allDay: true, reference: true },
+      { id: "ref-gcs-4", title: "GCS: No School (Election Day)", dateKey: "2026-11-03", allDay: true, reference: true },
+      { id: "ref-gcs-5", title: "GCS: Thanksgiving Break", dateKey: "2026-11-25", allDay: true, reference: true },
+      { id: "ref-gcs-6", title: "GCS: Thanksgiving Break", dateKey: "2026-11-26", allDay: true, reference: true },
+      { id: "ref-gcs-7", title: "GCS: Thanksgiving Break", dateKey: "2026-11-27", allDay: true, reference: true },
+      { id: "ref-gcs-8", title: "GCS: Half-Day (End Q2)", dateKey: "2026-12-18", allDay: true, reference: true },
+      { id: "ref-gcs-9", title: "GCS: Winter Break Begins", dateKey: "2026-12-21", allDay: true, reference: true },
+      { id: "ref-gcs-10", title: "GCS: Winter Break (Teacher PD)", dateKey: "2027-01-04", allDay: true, reference: true },
+      { id: "ref-gcs-11", title: "GCS: Students Return", dateKey: "2027-01-05", allDay: true, reference: true },
+      { id: "ref-gcs-12", title: "GCS: No School (MLK Day)", dateKey: "2027-01-18", allDay: true, reference: true },
+      { id: "ref-gcs-13", title: "GCS: No School (Presidents' Day)", dateKey: "2027-02-15", allDay: true, reference: true },
+      { id: "ref-gcs-14", title: "GCS: Teacher PD / Makeup 1", dateKey: "2027-03-12", allDay: true, reference: true },
+      { id: "ref-gcs-15", title: "GCS: Spring Break", dateKey: "2027-03-22", allDay: true, reference: true },
+      { id: "ref-gcs-16", title: "GCS: Spring Break", dateKey: "2027-03-23", allDay: true, reference: true },
+      { id: "ref-gcs-17", title: "GCS: Spring Break", dateKey: "2027-03-24", allDay: true, reference: true },
+      { id: "ref-gcs-18", title: "GCS: Spring Break", dateKey: "2027-03-25", allDay: true, reference: true },
+      { id: "ref-gcs-19", title: "GCS: Spring Break", dateKey: "2027-03-26", allDay: true, reference: true },
+      { id: "ref-gcs-20", title: "GCS: Holiday / Makeup 2", dateKey: "2027-03-29", allDay: true, reference: true },
+      { id: "ref-gcs-21", title: "GCS: Holiday / Makeup 3", dateKey: "2027-04-16", allDay: true, reference: true },
+      { id: "ref-gcs-22", title: "GCS: Last Day / Half-Day", dateKey: "2027-05-27", allDay: true, reference: true },
+
+      // Standard US Holidays (2026-2027)
+      { id: "ref-us-1", title: "Christmas Day", dateKey: "2026-12-25", allDay: true, reference: true },
+      { id: "ref-us-2", title: "New Year's Day", dateKey: "2027-01-01", allDay: true, reference: true },
+      { id: "ref-us-3", title: "MLK Jr. Day", dateKey: "2027-01-18", allDay: true, reference: true },
+      { id: "ref-us-4", title: "Presidents' Day", dateKey: "2027-02-15", allDay: true, reference: true },
+      { id: "ref-us-5", title: "Memorial Day", dateKey: "2027-05-31", allDay: true, reference: true },
+      { id: "ref-us-6", title: "Independence Day", dateKey: "2027-07-04", allDay: true, reference: true },
+      { id: "ref-us-7", title: "Labor Day", dateKey: "2027-09-06", allDay: true, reference: true },
+      { id: "ref-us-8", title: "Veterans Day", dateKey: "2027-11-11", allDay: true, reference: true },
+      { id: "ref-us-9", title: "Thanksgiving Day", dateKey: "2027-11-25", allDay: true, reference: true },
+      { id: "ref-us-10", title: "Christmas Day", dateKey: "2027-12-25", allDay: true, reference: true },
+
+      // Major Gujarat Hindu Festivals (2026-2027)
+      { id: "ref-gj-1", title: "Makar Sankranti / Uttarayan", dateKey: "2027-01-15", allDay: true, reference: true },
+      { id: "ref-gj-2", title: "Vasant Panchami", dateKey: "2027-02-11", allDay: true, reference: true },
+      { id: "ref-gj-3", title: "Maha Shivaratri", dateKey: "2027-03-06", allDay: true, reference: true },
+      { id: "ref-gj-4", title: "Holi / Dhuleti", dateKey: "2027-03-22", allDay: true, reference: true },
+      { id: "ref-gj-5", title: "Ram Navami", dateKey: "2027-04-15", allDay: true, reference: true },
+      { id: "ref-gj-6", title: "Akshaya Tritiya", dateKey: "2027-05-09", allDay: true, reference: true },
+      { id: "ref-gj-7", title: "Jagannath Rath Yatra", dateKey: "2027-07-05", allDay: true, reference: true },
+      { id: "ref-gj-8", title: "Raksha Bandhan", dateKey: "2027-08-17", allDay: true, reference: true },
+      { id: "ref-gj-9", title: "Krishna Janmashtami", dateKey: "2027-08-25", allDay: true, reference: true },
+      { id: "ref-gj-10", title: "Ganesh Chaturthi", dateKey: "2027-09-04", allDay: true, reference: true },
+      { id: "ref-gj-11", title: "Sharad Navratri Begins", dateKey: "2027-09-30", allDay: true, reference: true },
+      { id: "ref-gj-12", title: "Dussehra (Vijayadashami)", dateKey: "2027-10-09", allDay: true, reference: true },
+      { id: "ref-gj-13", title: "Dhanteras", dateKey: "2027-10-27", allDay: true, reference: true },
+      { id: "ref-gj-14", title: "Diwali", dateKey: "2027-10-29", allDay: true, reference: true },
+      { id: "ref-gj-15", title: "Bestu Varas (Gujarati New Year)", dateKey: "2027-10-30", allDay: true, reference: true },
+      { id: "ref-gj-16", title: "Bhai Dooj", dateKey: "2027-10-31", allDay: true, reference: true },
+      { id: "ref-gj-17", title: "Dev Diwali", dateKey: "2027-11-14", allDay: true, reference: true },
+    ];
+
     let state = loadState();
     const nowInit = new Date();
-    let viewMode = "month"; // "month" | "week"
+    let viewMode = "month";
     let anchorDate = new Date(nowInit.getFullYear(), nowInit.getMonth(), nowInit.getDate());
-    let editingTarget = null; // { type: "event" | "task", id: string }
+    let editingTarget = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { events: [], tasks: [] };
+        if (!raw) return { events: [], tasks: [], inputMode: "auto", showReference: true };
         const parsed = JSON.parse(raw);
         return {
           events: Array.isArray(parsed.events) ? parsed.events : [],
           tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          inputMode: MODES.includes(parsed.inputMode) ? parsed.inputMode : "auto",
+          showReference: parsed.showReference !== false,
         };
       } catch {
-        return { events: [], tasks: [] };
+        return { events: [], tasks: [], inputMode: "auto", showReference: true };
       }
     }
 
@@ -662,6 +798,29 @@
       const diff = (targetDayIndex - date.getDay() + 7) % 7;
       date.setDate(date.getDate() + diff);
       return toDateKey(date);
+    }
+
+    // e.g. "25th" -> 25th of current month if >= today, else 25th of next month
+    function resolveDayOfMonthDate(dayNum) {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      let year = todayStart.getFullYear();
+      let month = todayStart.getMonth();
+      let maxDay = new Date(year, month + 1, 0).getDate();
+      let candidate = new Date(year, month, Math.min(dayNum, maxDay));
+
+      if (candidate < todayStart) {
+        month += 1;
+        if (month > 11) {
+          month = 0;
+          year += 1;
+        }
+        maxDay = new Date(year, month + 1, 0).getDate();
+        candidate = new Date(year, month, Math.min(dayNum, maxDay));
+      }
+
+      return toDateKey(candidate);
     }
 
     function formatDateLabel(dateKey) {
@@ -719,7 +878,7 @@
 
     function cleanTitle(str) {
       return str
-        .replace(/\b(every|each|the|of|on|at|by|due|from|to|for|in|finish|submit|complete|month|monthly|week|weekly|weekday|weekdays)\b/gi, " ")
+        .replace(/\b(every|each|the|of|on|at|by|due|from|to|for|in|finish|submit|complete|month|monthly|week|weekly|weekday|weekdays|all\s*day|whole\s*day)\b/gi, " ")
         .replace(/\b(first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\b/gi, " ")
         .replace(/\b\d{1,2}(st|nd|rd|th)\b/gi, " ")
         .replace(/[-–—,:;]+/g, " ")
@@ -727,67 +886,43 @@
         .trim();
     }
 
-    // ---------- Recurrence Parsing & Expansion ----------
-    // rule types:
-    // null | { type: "weekly", dow: 0..6 }
-    //      | { type: "weekdays" }
-    //      | { type: "monthly_dom", dom: 1..31 }
-    //      | { type: "monthly_nth", nth: 1..5|-1, dow: 0..6 }
+    // ---------- Recurrence Parsing & Matching ----------
     function extractRecurrence(text) {
-      // 1. "third Thursday of every month" / "1st mon of month" / "last friday of the month"
       const nthMatch = text.match(
         /\b(first|second|third|fourth|fifth|last|1st|2nd|3rd|4th|5th)\s+(sun|sunday|sundays|mon|monday|mondays|tue|tues|tuesday|tuesdays|wed|weds|wednesday|wednesdays|thu|thur|thurs|thursday|thursdays|fri|friday|fridays|sat|saturday|saturdays)(?:\s+of\s+(?:every\s+|each\s+|the\s+)?month)?/i
       );
       if (nthMatch) {
         const nth = ORDINALS[nthMatch[1].toLowerCase()];
         const dow = DAY_ALIASES[nthMatch[2].toLowerCase()];
-        return {
-          rule: { type: "monthly_nth", nth, dow },
-          matched: nthMatch[0],
-        };
+        return { rule: { type: "monthly_nth", nth, dow }, matched: nthMatch[0] };
       }
 
-      // 2. "11th of month" / "11th of every month" / "every 11th" / "11th of the month"
       const domMatch = text.match(
         /\b(\d{1,2})(?:st|nd|rd|th)\s+(?:of\s+(?:every\s+|each\s+|the\s+)?month)|every\s+(\d{1,2})(?:st|nd|rd|th)\b/i
       );
       if (domMatch) {
         const dom = Number(domMatch[1] || domMatch[2]);
         if (dom >= 1 && dom <= 31) {
-          return {
-            rule: { type: "monthly_dom", dom },
-            matched: domMatch[0],
-          };
+          return { rule: { type: "monthly_dom", dom }, matched: domMatch[0] };
         }
       }
 
-      // 3. "every weekday" / "every weekdays"
       const weekdayMatch = text.match(/\b(?:every|each)\s+weekdays?\b/i);
       if (weekdayMatch) {
-        return {
-          rule: { type: "weekdays" },
-          matched: weekdayMatch[0],
-        };
+        return { rule: { type: "weekdays" }, matched: weekdayMatch[0] };
       }
 
-      // 4. "every Monday" / "every tues" / "every week"
       const everyDayMatch = text.match(
         /\b(?:every|each)\s+(sun|sunday|sundays|mon|monday|mondays|tue|tues|tuesday|tuesdays|wed|weds|wednesday|wednesdays|thu|thur|thurs|thursday|thursdays|fri|friday|fridays|sat|saturday|saturdays)\b/i
       );
       if (everyDayMatch) {
         const dow = DAY_ALIASES[everyDayMatch[1].toLowerCase()];
-        return {
-          rule: { type: "weekly", dow },
-          matched: everyDayMatch[0],
-        };
+        return { rule: { type: "weekly", dow }, matched: everyDayMatch[0] };
       }
 
       const everyWeekMatch = text.match(/\b(?:every|each)\s+week\b/i);
       if (everyWeekMatch) {
-        return {
-          rule: { type: "weekly", dow: null }, // resolved from start date
-          matched: everyWeekMatch[0],
-        };
+        return { rule: { type: "weekly", dow: null }, matched: everyWeekMatch[0] };
       }
 
       return null;
@@ -800,7 +935,6 @@
         const lastDay = new Date(year, month + 1, 0).getDate();
         return day <= lastDay ? day : null;
       } else {
-        // nth === -1 (last)
         const lastDate = new Date(year, month + 1, 0);
         const lastDow = lastDate.getDay();
         const day = lastDate.getDate() - ((lastDow - dow + 7) % 7);
@@ -810,6 +944,7 @@
 
     function matchesRecurrenceOnDate(ev, dateObj) {
       const key = toDateKey(dateObj);
+      if (ev.reference) return ev.dateKey === key;
       if (ev.dateKey && key < ev.dateKey) return false;
       const rule = ev.repeat;
       if (!rule) return ev.dateKey === key;
@@ -824,8 +959,7 @@
       }
       if (rule.type === "monthly_dom") {
         const lastDay = new Date(dateObj.getFullYear(), dateObj.getMonth() + 1, 0).getDate();
-        const effectiveDom = Math.min(rule.dom, lastDay);
-        return dateObj.getDate() === effectiveDom;
+        return dateObj.getDate() === Math.min(rule.dom, lastDay);
       }
       if (rule.type === "monthly_nth") {
         const targetDay = getNthWeekdayOfMonth(dateObj.getFullYear(), dateObj.getMonth(), rule.nth, rule.dow);
@@ -861,21 +995,35 @@
       return "";
     }
 
-    // ---------- Day & Time Extraction ----------
+    // ---------- Day, Ordinal Day-of-Month & Time Extraction ----------
     function extractDay(text) {
       const rel = text.match(/\b(today|tomorrow)\b/i);
       if (rel) {
         const dt = new Date();
         if (rel[1].toLowerCase() === "tomorrow") dt.setDate(dt.getDate() + 1);
-        return { dateKey: toDateKey(dt), matched: rel[0] };
+        return { dateKey: toDateKey(dt), matched: rel[0], isDom: false };
       }
 
       const dayPattern = /\b(sun|sunday|mon|monday|tue|tues|tuesday|wed|weds|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday)\b/i;
       const m = text.match(dayPattern);
       if (m) {
         const idx = DAY_ALIASES[m[1].toLowerCase()];
-        return { dateKey: getNextDateForDay(idx), matched: m[0] };
+        return { dateKey: getNextDateForDay(idx), matched: m[0], isDom: false };
       }
+
+      // Standalone ordinal day like "25th" or "11th" (when not followed by "of month")
+      const domOnly = text.match(/\b(\d{1,2})(?:st|nd|rd|th)\b(?!\s+of\s+(?:every\s+|each\s+|the\s+)?month)/i);
+      if (domOnly) {
+        const dayNum = Number(domOnly[1]);
+        if (dayNum >= 1 && dayNum <= 31) {
+          return {
+            dateKey: resolveDayOfMonthDate(dayNum),
+            matched: domOnly[0],
+            isDom: true,
+          };
+        }
+      }
+
       return null;
     }
 
@@ -908,7 +1056,7 @@
     }
 
     // ---------- Command Parser ----------
-    function parseCommand(raw) {
+    function parseCommand(raw, forcedMode = "auto") {
       const input = raw.trim();
       if (!input) return { intent: "empty" };
 
@@ -973,7 +1121,20 @@
 
       const weekdayFlag = isWeekday(dateKey);
       const hasDeadlineHint = /\b(by|due|finish|submit|complete)\b/i.test(input);
-      const timeRange = !hasDeadlineHint ? extractTimeRange(working, weekdayFlag) : null;
+      const explicitAllDay = /\b(all\s*day|whole\s*day)\b/i.test(input);
+      const timeRange = (!hasDeadlineHint && !explicitAllDay) ? extractTimeRange(working, weekdayFlag) : null;
+
+      if (forcedMode === "task") {
+        const singleTime = extractSingleTime(working, weekdayFlag);
+        if (singleTime) working = working.replace(singleTime.matched, " ");
+        if (timeRange) working = working.replace(timeRange.matched, " ");
+        return {
+          intent: "add_task",
+          dateKey: dayInfo ? dayInfo.dateKey : null,
+          dueMin: singleTime ? singleTime.minutes : (timeRange ? timeRange.startMin : null),
+          title: cleanTitle(working) || "Untitled task",
+        };
+      }
 
       if (timeRange) {
         working = working.replace(timeRange.matched, " ");
@@ -982,6 +1143,20 @@
           dateKey,
           startMin: timeRange.startMin,
           endMin: timeRange.endMin,
+          allDay: false,
+          repeat: rec ? rec.rule : null,
+          title: cleanTitle(working) || "Untitled event",
+        };
+      }
+
+      // Whole-day event if forced to calendar mode, or if a date/DOM/recurrence was given without a deadline keyword
+      if (forcedMode === "calendar" || explicitAllDay || dayInfo || rec) {
+        return {
+          intent: "add_event",
+          dateKey,
+          startMin: 0,
+          endMin: 1440,
+          allDay: true,
           repeat: rec ? rec.rule : null,
           title: cleanTitle(working) || "Untitled event",
         };
@@ -992,25 +1167,32 @@
 
       return {
         intent: "add_task",
-        dateKey: dayInfo ? dayInfo.dateKey : null,
+        dateKey: null,
         dueMin: singleTime ? singleTime.minutes : null,
         title: cleanTitle(working) || "Untitled task",
       };
     }
 
     // ---------- Conflict Detection ----------
+    function getActiveEvents() {
+      return state.showReference ? [...state.events, ...REFERENCE_EVENTS] : [...state.events];
+    }
+
     function overlapsOnDate(a, b, dateObj) {
+      if (a.allDay || b.allDay) return false;
       if (!matchesRecurrenceOnDate(a, dateObj) || !matchesRecurrenceOnDate(b, dateObj)) return false;
       return a.startMin < b.endMin && a.endMin > b.startMin;
     }
 
     function findConflictsForEvent(ev, ignoreId = null) {
+      if (ev.allDay) return [];
+      const all = getActiveEvents();
       const hits = [];
       const base = parseDateKey(ev.dateKey);
       for (let i = 0; i < 90; i++) {
         const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
         if (!matchesRecurrenceOnDate(ev, d)) continue;
-        for (const other of state.events) {
+        for (const other of all) {
           if (other.id === ev.id || other.id === ignoreId) continue;
           if (overlapsOnDate(ev, other, d) && !hits.some((h) => h.id === other.id)) {
             hits.push(other);
@@ -1020,13 +1202,14 @@
       return hits;
     }
 
-    function getConflictingIdsForDate(dateObj, dayEvents) {
+    function getConflictingIdsForDate(dayEvents) {
+      const timed = dayEvents.filter((e) => !e.allDay);
       const ids = new Set();
-      for (let i = 0; i < dayEvents.length; i++) {
-        for (let j = i + 1; j < dayEvents.length; j++) {
-          if (dayEvents[i].startMin < dayEvents[j].endMin && dayEvents[i].endMin > dayEvents[j].startMin) {
-            ids.add(dayEvents[i].id);
-            ids.add(dayEvents[j].id);
+      for (let i = 0; i < timed.length; i++) {
+        for (let j = i + 1; j < timed.length; j++) {
+          if (timed[i].startMin < timed[j].endMin && timed[i].endMin > timed[j].startMin) {
+            ids.add(timed[i].id);
+            ids.add(timed[j].id);
           }
         }
       }
@@ -1045,7 +1228,7 @@
     }
 
     function handleCommand(text) {
-      const parsed = parseCommand(text);
+      const parsed = parseCommand(text, state.inputMode);
       if (parsed.intent === "empty") return;
 
       if (parsed.intent === "add_event") {
@@ -1055,6 +1238,7 @@
           dateKey: parsed.dateKey,
           startMin: parsed.startMin,
           endMin: parsed.endMin,
+          allDay: Boolean(parsed.allDay),
           repeat: parsed.repeat,
         };
         const conflicts = findConflictsForEvent(ev);
@@ -1064,11 +1248,13 @@
         render();
 
         const repText = ev.repeat ? ` (${describeRepeat(ev.repeat, ev.dateKey)})` : "";
-        if (conflicts.length > 0) {
+        if (ev.allDay) {
+          showStatus(`Added whole-day event "${ev.title}"${repText} on ${formatDateLabel(ev.dateKey)}.`, "ok");
+        } else if (conflicts.length > 0) {
           const names = conflicts.map((c) => `"${c.title}"`).join(", ");
           showStatus(`Conflict! "${ev.title}"${repText} overlaps with ${names}.`, "warn");
         } else {
-          showStatus(`Scheduled "${ev.title}"${repText} starting ${formatDateLabel(ev.dateKey)}, ${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}.`, "ok");
+          showStatus(`Scheduled "${ev.title}"${repText} on ${formatDateLabel(ev.dateKey)}, ${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}.`, "ok");
         }
         return;
       }
@@ -1129,6 +1315,7 @@
         if (parsed.newTimeRange) {
           ev.startMin = parsed.newTimeRange.startMin;
           ev.endMin = parsed.newTimeRange.endMin;
+          ev.allDay = false;
         }
         if (parsed.newRepeat !== undefined) ev.repeat = parsed.newRepeat;
         saveState();
@@ -1140,12 +1327,17 @@
           const names = conflicts.map((c) => `"${c.title}"`).join(", ");
           showStatus(`Updated "${ev.title}", overlapping with ${names}.`, "warn");
         } else {
-          showStatus(`Updated "${ev.title}" (${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}).`, "ok");
+          showStatus(`Updated "${ev.title}" on ${formatDateLabel(ev.dateKey)}.`, "ok");
         }
       }
     }
 
     // ---------- Edit Modal ----------
+    function syncAllDayInputs() {
+      const isAllDay = document.getElementById("editAllDay").checked;
+      document.getElementById("editTimeFields").style.display = isAllDay ? "none" : "grid";
+    }
+
     function openEventModal(id) {
       const ev = state.events.find((e) => e.id === id);
       if (!ev) return;
@@ -1155,11 +1347,13 @@
       document.getElementById("editTitle").value = ev.title;
       document.getElementById("editDateField").style.display = "block";
       document.getElementById("editDate").value = ev.dateKey;
-      document.getElementById("editTimeFields").style.display = "grid";
-      document.getElementById("editStart").value = minutesToInputTime(ev.startMin);
-      document.getElementById("editEnd").value = minutesToInputTime(ev.endMin);
+      document.getElementById("editAllDayRow").style.display = "flex";
+      document.getElementById("editAllDay").checked = Boolean(ev.allDay);
+      document.getElementById("editStart").value = minutesToInputTime(ev.startMin || 540);
+      document.getElementById("editEnd").value = minutesToInputTime(ev.endMin || 600);
       document.getElementById("editRepeatField").style.display = "block";
       document.getElementById("editRepeat").value = ev.repeat ? ev.repeat.type : "none";
+      syncAllDayInputs();
 
       document.getElementById("editModal").classList.add("open");
     }
@@ -1173,6 +1367,7 @@
       document.getElementById("editTitle").value = t.title;
       document.getElementById("editDateField").style.display = "block";
       document.getElementById("editDate").value = t.dateKey || "";
+      document.getElementById("editAllDayRow").style.display = "none";
       document.getElementById("editTimeFields").style.display = "none";
       document.getElementById("editRepeatField").style.display = "none";
 
@@ -1183,6 +1378,8 @@
       document.getElementById("editModal").classList.remove("open");
       editingTarget = null;
     }
+
+    document.getElementById("editAllDay").addEventListener("change", syncAllDayInputs);
 
     document.getElementById("editForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1195,14 +1392,21 @@
         const ev = state.events.find((item) => item.id === editingTarget.id);
         if (!ev) return;
         const dateVal = document.getElementById("editDate").value;
+        const isAllDay = document.getElementById("editAllDay").checked;
         const startVal = inputTimeToMinutes(document.getElementById("editStart").value);
         const endVal = inputTimeToMinutes(document.getElementById("editEnd").value);
         const repVal = document.getElementById("editRepeat").value;
 
         ev.title = title;
         if (dateVal) ev.dateKey = dateVal;
-        if (startVal !== null) ev.startMin = startVal;
-        if (endVal !== null && endVal > ev.startMin) ev.endMin = endVal;
+        ev.allDay = isAllDay;
+        if (!isAllDay) {
+          if (startVal !== null) ev.startMin = startVal;
+          if (endVal !== null && endVal > ev.startMin) ev.endMin = endVal;
+        } else {
+          ev.startMin = 0;
+          ev.endMin = 1440;
+        }
 
         const dt = parseDateKey(ev.dateKey);
         if (repVal === "none") ev.repeat = null;
@@ -1248,16 +1452,29 @@
       closeModal();
     });
 
-    // ---------- Calendar & Task Rendering ----------
+    // ---------- Rendering ----------
+    function renderModeButton() {
+      const btn = document.getElementById("modeToggleBtn");
+      btn.textContent = MODE_LABELS[state.inputMode];
+      btn.className = `mode-btn mode-${state.inputMode}`;
+    }
+
+    function renderRefButton() {
+      const btn = document.getElementById("refToggleBtn");
+      btn.textContent = state.showReference ? "School & Holidays: On" : "School & Holidays: Off";
+      btn.classList.toggle("off", !state.showReference);
+    }
+
     function renderCalendar() {
       const grid = document.getElementById("calendarGrid");
       const titleEl = document.getElementById("calRangeTitle");
       const todayKey = toDateKey(new Date());
+      const activeEvents = getActiveEvents();
 
       grid.classList.toggle("week-mode", viewMode === "week");
 
       let cellDates = [];
-      let currentMonth = anchorDate.getMonth();
+      const currentMonth = anchorDate.getMonth();
 
       if (viewMode === "month") {
         const y = anchorDate.getFullYear();
@@ -1276,7 +1493,6 @@
           cellDates.push(new Date(y, m, 1 - startDow + i));
         }
       } else {
-        // Week view: Sunday through Saturday
         const weekStart = new Date(
           anchorDate.getFullYear(),
           anchorDate.getMonth(),
@@ -1296,33 +1512,41 @@
           const isOtherMonth = viewMode === "month" && cellDate.getMonth() !== currentMonth;
           const isToday = key === todayKey;
 
-          const dayEvents = state.events
+          const dayEvents = activeEvents
             .filter((ev) => matchesRecurrenceOnDate(ev, cellDate))
-            .sort((a, b) => a.startMin - b.startMin);
+            .sort((a, b) => Number(Boolean(b.allDay)) - Number(Boolean(a.allDay)) || (a.startMin || 0) - (b.startMin || 0));
 
-          const conflictIds = getConflictingIdsForDate(cellDate, dayEvents);
+          const conflictIds = getConflictingIdsForDate(dayEvents);
 
           return `
             <div class="cal-cell ${isOtherMonth ? "other-month" : ""} ${isToday ? "today" : ""}">
               <div class="cal-date">${cellDate.getDate()}</div>
               ${dayEvents
                 .map((ev) => {
-                  const shortRange = `${formatShortTime(ev.startMin)}–${formatShortTime(ev.endMin)}`;
+                  const tag = ev.allDay ? "All day" : `${formatShortTime(ev.startMin)}–${formatShortTime(ev.endMin)}`;
                   const repInfo = ev.repeat ? ` (${describeRepeat(ev.repeat, ev.dateKey)})` : "";
-                  const fullTip = `${ev.title} · ${formatDisplayTime(ev.startMin)}–${formatDisplayTime(ev.endMin)}${repInfo} (click to edit)`;
+                  const fullTip = ev.reference
+                    ? `${ev.title} (${formatDateLabel(ev.dateKey)})`
+                    : `${ev.title} · ${tag}${repInfo} (click to edit)`;
+
+                  const classes = [
+                    "cal-event",
+                    ev.allDay ? "all-day" : "",
+                    ev.reference ? "reference" : "",
+                    conflictIds.has(ev.id) ? "conflict" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ");
+
+                  const clickAttr = ev.reference ? "" : `onclick="openEventModal('${ev.id}')"`;
+                  const delBtn = ev.reference
+                    ? ""
+                    : `<button type="button" class="cal-event-del" title="Delete" onclick="event.stopPropagation(); deleteEvent('${ev.id}')">✕</button>`;
+
                   return `
-                    <div
-                      class="cal-event ${conflictIds.has(ev.id) ? "conflict" : ""}"
-                      title="${escapeHtml(fullTip)}"
-                      onclick="openEventModal('${ev.id}')"
-                    >
-                      <span class="cal-event-label"><span class="cal-event-time">${shortRange}</span>${escapeHtml(ev.title)}</span>
-                      <button
-                        type="button"
-                        class="cal-event-del"
-                        title="Delete"
-                        onclick="event.stopPropagation(); deleteEvent('${ev.id}')"
-                      >✕</button>
+                    <div class="${classes}" title="${escapeHtml(fullTip)}" ${clickAttr}>
+                      <span class="cal-event-label"><span class="cal-event-time">${tag}</span>${escapeHtml(ev.title)}</span>
+                      ${delBtn}
                     </div>`;
                 })
                 .join("")}
@@ -1363,6 +1587,8 @@
     }
 
     function render() {
+      renderModeButton();
+      renderRefButton();
       renderCalendar();
       renderTasks();
     }
@@ -1393,6 +1619,20 @@
         render();
       }
     };
+
+    document.getElementById("modeToggleBtn").addEventListener("click", () => {
+      const idx = MODES.indexOf(state.inputMode);
+      state.inputMode = MODES[(idx + 1) % MODES.length];
+      saveState();
+      renderModeButton();
+    });
+
+    document.getElementById("refToggleBtn").addEventListener("click", () => {
+      state.showReference = !state.showReference;
+      saveState();
+      renderRefButton();
+      renderCalendar();
+    });
 
     function stepPeriod(dir) {
       if (viewMode === "month") {
@@ -1434,7 +1674,7 @@
 
     document.getElementById("clearAllBtn").addEventListener("click", () => {
       if (confirm("Delete all saved events and tasks?")) {
-        state = { events: [], tasks: [] };
+        state = { events: [], tasks: [], inputMode: state.inputMode, showReference: state.showReference };
         saveState();
         render();
         showStatus("Cleared all data.", "ok");
